@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Murim Webtoon Demo — Test Continuous Screen Translation</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0d0f14;
+        color: #e2e8f0;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .banner {
+        width: 100%;
+        max-width: 760px;
+        padding: 18px 20px;
+        background: #161b26;
+        border-bottom: 1px solid #263043;
+        text-align: center;
+      }
+      .banner h1 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .banner p {
+        margin: 0;
+        font-size: 13px;
+        color: #94a3b8;
+      }
+      .strip {
+        width: 100%;
+        max-width: 760px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        background: #000;
+      }
+      .strip img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <h1>⚔️ Return of the Mount Hua Sword — Chapter 1 (Demo Test Strip)</h1>
+      <p>
+        กดปุ่ม "⚡ แปลและเลื่อนอ่านเลย" มุมขวาล่าง (หรือกด Alt+T) 1 ครั้ง แล้วเลื่อนหน้าจอลงเพื่อทดสอบการแปลทับภาษาอังกฤษเป็นไทยอัตโนมัติ
+      </p>
+    </div>
+    <main class="strip" id="comic-strip"></main>
+
+    <script>
+      function createComicPanelDataUrl(config) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 760;
+        canvas.height = config.height;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, config.bgTop);
+        grad.addColorStop(1, config.bgBottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Decorative martial slash lines
+        ctx.strokeStyle = config.accent;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, i * 95);
+          ctx.lineTo(760, i * 95 + 140);
+          ctx.stroke();
+        }
+
+        // Draw comic bubbles
+        for (const b of config.bubbles) {
+          ctx.save();
+          ctx.fillStyle = b.fill;
+          ctx.strokeStyle = b.stroke;
+          ctx.lineWidth = 4;
+
+          if (b.shape === 'rect') {
+            ctx.beginPath();
+            ctx.roundRect(b.x, b.y, b.w, b.h, 8);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = b.textColor;
+          ctx.font = `bold ${b.fontSize || 24}px "Comic Sans MS", Arial, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const lineHeight = (b.fontSize || 24) * 1.32;
+          const startY = b.y + b.h / 2 - ((b.lines.length - 1) * lineHeight) / 2;
+          b.lines.forEach((line, idx) => {
+            ctx.fillText(line, b.x + b.w / 2, startY + idx * lineHeight);
+          });
+          ctx.restore();
+        }
+
+        return canvas.toDataURL('image/jpeg', 0.92);
+      }
+
+      const panels = [
+        {
+          height: 1100,
+          bgTop: '#1e293b',
+          bgBottom: '#0f172a',
+          accent: 'rgba(244, 63, 94, 0.14)',
+          bubbles: [
+            {
+              shape: 'rect',
+              x: 50,
+              y: 45,
+              w: 660,
+              h: 115,
+              fill: '#f8fafc',
+              stroke: '#0f172a',
+              textColor: '#0f172a',
+              fontSize: 22,
+              lines: [
+                'A HUNDRED YEARS AGO, THE MOUNT HUA SECT',
+                'FELL IN THE WAR AGAINST THE HEAVENLY DEMON.',
+              ],
+            },
+            {
+              shape: 'ellipse',
+              x: 70,
+              y: 260,
+              w: 360,
+              h: 210,
+              fill: '#ffffff',
+              stroke: '#111111',
+              textColor: '#111111',
+              fontSize: 24,
+              lines: ['JUNIOR BROTHER!', 'CHECK YOUR DANTIAN', 'AND GATHER YOUR QI!'],
+            },
+            {
+              shape: 'ellipse',
+              x: 340,
+              y: 620,
+              w: 360,
+              h: 220,
+              fill: '#111111',
+              stroke: '#ef4444',
+              textColor: '#ffffff',
+              fontSize: 25,
+              lines: ['YOU DARE BLOCK', 'THE DEMONIC CULT?!', 'COURTING DEATH!'],
+            },
+          ],
+        },
+        {
+          height: 1100,
+          bgTop: '#291528',
+          bgBottom: '#111827',
+          accent: 'rgba(56, 189, 248, 0.16)',
+          bubbles: [
+            {
+              shape: 'ellipse',
+              x: 80,
+              y: 120,
+              w: 380,
+              h: 200,
+              fill: '#ffffff',
+              stroke: '#111111',
+              textColor: '#111111',
+              fontSize: 23,
+              lines: ['YOUNG MASTER, HIS SWORD QI', 'IS ALREADY AT THE', 'PEAK REALM!'],
+            },
+            {
+              shape: 'rect',
+              x: 110,
+              y: 440,
+              w: 540,
+              h: 190,
+              fill: '#0f172a',
+              stroke: '#38bdf8',
+              textColor: '#e0f2fe',
+              fontSize: 23,
+              lines: [
+                '[SYSTEM NOTIFICATION]',
+                'SKILL ACTIVATED: PLUM BLOSSOM SWORD',
+                'INTERNAL ENERGY +500%',
+              ],
+            },
+            {
+              shape: 'ellipse',
+              x: 320,
+              y: 740,
+              w: 370,
+              h: 200,
+              fill: '#ffffff',
+              stroke: '#111111',
+              textColor: '#111111',
+              fontSize: 24,
+              lines: ['THIS OLD MAN WILL SHOW YOU', 'THE TRUE POWER OF', 'THE ORTHODOX FACTION!'],
+            },
+          ],
+        },
+        {
+          height: 1000,
+          bgTop: '#0f172a',
+          bgBottom: '#1e1b4b',
+          accent: 'rgba(250, 204, 21, 0.14)',
+          bubbles: [
+            {
+              shape: 'ellipse',
+              x: 160,
+              y: 180,
+              w: 440,
+              h: 220,
+              fill: '#ffffff',
+              stroke: '#111111',
+              textColor: '#111111',
+              fontSize: 24,
+              lines: ['SECT LEADER! THE MURIM', 'ALLIANCE HAS ARRIVED', 'AT THE MOUNTAIN GATE!'],
+            },
+            {
+              shape: 'ellipse',
+              x: 180,
+              y: 560,
+              w: 420,
+              h: 220,
+              fill: '#111111',
+              stroke: '#f59e0b',
+              textColor: '#fef3c7',
+              fontSize: 25,
+              lines: ['GOOD. LET THE ENTIRE', 'JIANGHU WITNESS', 'OUR REBIRTH!'],
+            },
+          ],
+        },
+      ];
+
+      const strip = document.getElementById('comic-strip');
+      panels.forEach((panelCfg, i) => {
+        const img = document.createElement('img');
+        img.alt = `Murim Demo Panel ${i + 1}`;
+        img.src = createComicPanelDataUrl(panelCfg);
+        strip.appendChild(img);
+      });
+    </script>
+  </body>
+</html>

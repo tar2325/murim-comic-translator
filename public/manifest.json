@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Murim & Comic Translator (AI Screen Overlay)",
+  "version": "1.0.0",
+  "description": "แปลการ์ตูน มังฮวา เว็บตูนแนวมูริม/กำลังภายในและแอ็กชัน ทับบอลลูนคำพูดภาษาอังกฤษเป็นภาษาไทยทันที เลื่อนอ่านยาวทั้งตอนด้วย Google Gemini API",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Murim & Comic Translator",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-continuous-translate": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "เริ่ม/หยุดแปลการ์ตูนทั้งตอนแบบเลื่อนอ่านต่อเนื่อง"
+    },
+    "toggle-overlays": {
+      "suggested_key": {
+        "default": "Alt+Shift+T"
+      },
+      "description": "ซ่อน/แสดงคำแปลภาษาไทยชั่วคราวเพื่อดูต้นฉบับ"
+    }
+  }
+}
